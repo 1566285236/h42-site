@@ -1,0 +1,1728 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИЗОЛИРОВАННЫЙ КОНТУР: ОТЧЁТ ПО ОБЪЕКТУ Х-42</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   ИЗОЛИРОВАННЫЙ КОНТУР: ОТЧЁТ ПО ОБЪЕКТУ Х-42 — стили
+   ========================================================================== */
+
+:root {
+  --bg: #0a0c0f;
+  --panel: #12151b;
+  --panel-2: #171b22;
+  --panel-3: #1d222b;
+  --line: #262c37;
+  --line-soft: #1d232c;
+  --text: #dde2e9;
+  --muted: #7d8493;
+  --muted-2: #5b626f;
+  --orange: #ff8a3d;
+  --orange-dim: #b9632e;
+  --blue: #4ec3ff;
+  --blue-dim: #2c7ea8;
+  --red: #ff4d4d;
+  --red-dim: #b83333;
+  --paper: #ddd6c6;
+  --paper-ink: #20242b;
+  --amber: #ffb454;
+  --mono: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace;
+  --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #12161d 0%, var(--bg) 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+::selection { background: rgba(255, 138, 61, 0.35); }
+
+/* ---------- сканируемые линии / виньетка ---------- */
+.crt {
+  position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+  background: repeating-linear-gradient(180deg,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 3px);
+  animation: crtFlicker 7s infinite;
+  mix-blend-mode: multiply;
+}
+@keyframes crtFlicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.86; }
+  43% { opacity: 1; }
+  71% { opacity: 0.94; }
+  72% { opacity: 1; }
+}
+.crt-vignette {
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- вход ---------- */
+#entry-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px 48px;
+  position: relative;
+}
+#entry-screen.exit {
+  animation: entryExit 0.85s ease forwards;
+}
+@keyframes entryExit {
+  0% { opacity: 1; filter: blur(0); transform: scale(1); }
+  100% { opacity: 0; filter: blur(6px); transform: scale(0.985); }
+}
+.entry-wrap { width: 100%; max-width: 680px; }
+
+.entry-brand {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 18px;
+}
+.entry-brand-logo {
+  font-family: var(--mono); font-weight: 600; font-size: 26px; letter-spacing: 0.06em;
+  border: 1px solid var(--line); padding: 12px 14px; color: var(--text);
+  background: linear-gradient(160deg, #1c222b, #11141a);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+.entry-brand-logo span { color: var(--orange); }
+.entry-brand-name {
+  font-weight: 700; letter-spacing: 0.14em; font-size: 14px; color: var(--text);
+}
+.entry-brand-sub {
+  color: var(--muted); font-size: 11px; letter-spacing: 0.18em; margin-top: 4px;
+  font-family: var(--mono);
+}
+
+.entry-window {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #101319 0%, #0d1015 100%);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.entry-window::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 42px; top: -42px;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.05));
+  animation: scanBar 3.4s linear infinite;
+  pointer-events: none;
+}
+@keyframes scanBar {
+  0% { top: -42px; }
+  100% { top: 100%; }
+}
+.entry-window-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px;
+  background: #171c24;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--muted);
+}
+.entry-window-title { margin-left: 8px; color: #97a0ad; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.red { background: #e35353; }
+.dot.amber { background: #e3a23d; }
+.dot.blue { background: #3d7de3; }
+
+.entry-body { padding: 20px 20px 22px; }
+
+#entry-text {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #b8c0cc;
+  white-space: pre-wrap;
+  min-height: 168px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 8px rgba(78, 195, 255, 0.14);
+  margin-bottom: 18px;
+}
+
+.entry-input-line {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0a0d12;
+  padding: 12px 12px;
+}
+.entry-input-line .prompt { color: var(--orange); font-family: var(--mono); font-size: 16px; }
+.entry-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--text); font-family: var(--mono); font-size: 16px;
+  letter-spacing: 0.3em; text-transform: uppercase; caret-color: var(--orange);
+  min-width: 0;
+}
+.entry-input::placeholder { color: var(--muted-2); letter-spacing: 0.2em; }
+
+#entry-submit {
+  border: 1px solid var(--orange-dim);
+  background: linear-gradient(180deg, rgba(255, 138, 61, 0.16), rgba(255, 138, 61, 0.05));
+  color: #ffc79a;
+  font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: 0.18em;
+  padding: 12px 22px; border-radius: 5px; transition: all 0.15s;
+}
+#entry-submit:hover:not(:disabled) { background: linear-gradient(180deg, rgba(255, 138, 61, 0.3), rgba(255, 138, 61, 0.1)); color: #fff; }
+#entry-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.entry-error {
+  min-height: 22px; margin-top: 12px; font-family: var(--mono); font-size: 11.5px;
+  letter-spacing: 0.1em; color: var(--muted); transition: color 0.2s;
+}
+.entry-error.is-error { color: var(--red); text-shadow: 0 0 10px rgba(255, 77, 77, 0.4); }
+.entry-error.is-lockout { color: var(--amber); }
+
+.entry-hint {
+  margin-top: 14px; font-size: 11px; color: var(--muted-2); letter-spacing: 0.06em;
+  font-family: var(--mono);
+}
+
+.demo-files {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.demo-files-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft); padding-bottom: 10px;
+}
+.demo-files-head h3 { font-size: 12px; letter-spacing: 0.24em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+.demo-badge {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--blue);
+  border: 1px solid var(--blue-dim); border-radius: 4px; padding: 4px 9px;
+}
+.demo-file {
+  border: 1px dashed var(--line); border-radius: 6px; padding: 12px 14px; margin-top: 10px;
+  background: #0d1015;
+}
+.demo-file-name { font-family: var(--mono); color: var(--orange); font-size: 11.5px; margin-bottom: 6px; letter-spacing: 0.06em; }
+.demo-file p { font-size: 13px; color: #aab1bc; line-height: 1.5; }
+
+/* ================= MAIN ================= */
+#main-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  animation: mainEnter 0.7s ease;
+}
+@keyframes mainEnter {
+  0% { opacity: 0; filter: brightness(0.6); }
+  100% { opacity: 1; filter: brightness(1); }
+}
+
+.main-header {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 12px 22px;
+  background: #0e1118;
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 50;
+}
+.main-header-brand { display: flex; align-items: center; gap: 12px; }
+.main-header-mark {
+  font-family: var(--mono); font-weight: 600; font-size: 18px; letter-spacing: 0.04em;
+  border: 1px solid var(--line); padding: 8px 9px;
+  background: linear-gradient(160deg, #1b212b, #11141a);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+.main-header-mark span { color: var(--orange); }
+.main-header-title { font-weight: 700; letter-spacing: 0.16em; font-size: 12px; }
+.main-header-sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); margin-top: 2px; }
+
+.main-header-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.pill {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em;
+  padding: 6px 12px; border-radius: 20px; border: 1px solid;
+  text-transform: uppercase;
+}
+.pill-orange { color: #ffb37a; border-color: var(--orange-dim); background: rgba(255, 138, 61, 0.07); }
+.pill-blue { color: #9bd9ff; border-color: var(--blue-dim); background: rgba(78, 195, 255, 0.06); min-width: 120px; text-align: center; }
+
+.main-header-actions { display: flex; gap: 8px; }
+.header-btn {
+  background: #12161d; border: 1px solid var(--line); border-radius: 5px;
+  color: var(--muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  padding: 8px 14px; transition: all 0.15s;
+}
+.header-btn:hover { color: var(--text); border-color: #374050; }
+.header-btn-danger:hover { color: #ffb0b0; border-color: var(--red-dim); background: rgba(255,77,77,0.06); }
+
+.app-shell {
+  flex: 1; display: grid;
+  grid-template-columns: 226px minmax(0, 1fr) 300px;
+  min-height: 0;
+  height: calc(100vh - 57px - 41px);
+}
+
+/* ---------- левая навигация ---------- */
+.left-nav {
+  border-right: 1px solid var(--line);
+  background: #0d1016;
+  padding: 18px 12px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  background: transparent; border: 1px solid transparent; border-radius: 7px;
+  padding: 11px 12px; color: var(--muted); text-align: left;
+  font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+  transition: all 0.12s;
+}
+.nav-icon { font-size: 16px; color: var(--muted-2); width: 20px; text-align: center; transition: color 0.12s; }
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item:hover .nav-icon { color: var(--orange); }
+.nav-item.active {
+  color: #ffd9b8;
+  background: linear-gradient(90deg, rgba(255,138,61,0.13), rgba(255,138,61,0.02));
+  border-color: rgba(255,138,61,0.28);
+}
+.nav-item.active .nav-icon { color: var(--orange); }
+.nav-foot {
+  margin-top: auto; padding-top: 16px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted-2);
+  border-top: 1px solid var(--line-soft); line-height: 1.6;
+}
+
+/* ---------- контент ---------- */
+.content {
+  overflow-y: auto;
+  padding: 26px 30px 60px;
+  scrollbar-width: thin;
+  scrollbar-color: #2a323f transparent;
+}
+.content::-webkit-scrollbar, .left-nav::-webkit-scrollbar, .right-log::-webkit-scrollbar, .bot-msgs::-webkit-scrollbar { width: 8px; }
+.content::-webkit-scrollbar-thumb, .left-nav::-webkit-scrollbar-thumb, .right-log::-webkit-scrollbar-thumb, .bot-msgs::-webkit-scrollbar-thumb { background: #262c37; border-radius: 4px; }
+
+.page-head { margin-bottom: 18px; max-width: 900px; }
+.page-head-meta {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.34em; color: var(--orange);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.page-title {
+  font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; letter-spacing: 0.08em;
+  line-height: 1.15; text-transform: uppercase; color: #eef1f5;
+}
+.page-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; letter-spacing: 0.08em; }
+.page-hint {
+  margin-top: 12px; font-size: 12px; color: #caa27c; font-family: var(--mono);
+  border-left: 2px solid var(--orange-dim); padding: 8px 12px; background: rgba(255, 138, 61, 0.06);
+  border-radius: 0 6px 6px 0; max-width: 680px; line-height: 1.6;
+}
+.back-btn {
+  background: transparent; border: 1px solid var(--line); color: var(--muted);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+  padding: 7px 12px; border-radius: 5px; margin-bottom: 14px; transition: all 0.15s;
+}
+.back-btn:hover { color: var(--orange); border-color: var(--orange-dim); }
+
+/* ---------- досье ---------- */
+.dossier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1100px; align-items: start; }
+@media (max-width: 980px) { .dossier-grid { grid-template-columns: 1fr; } }
+.dossier-card {
+  border: 1px solid var(--line); border-radius: 10px;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  padding: 18px 20px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.dd-h {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.3em; color: var(--muted);
+  font-weight: 600; text-transform: uppercase; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.dd-h::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); }
+.dd-list { display: flex; flex-direction: column; gap: 10px; }
+.dd-list > div { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px dashed var(--line-soft); padding-bottom: 9px; }
+.dd-list dt { color: var(--muted); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.dd-list dd { color: var(--text); font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.05em; text-align: right; }
+
+/* схема */
+.dossier-card-wide { grid-column: 1 / -1; }
+.diagram {
+  position: relative; height: 250px; border: 1px solid var(--line); border-radius: 8px;
+  background: radial-gradient(circle at 50% 48%, #181d26 0%, #0c0f14 75%);
+  overflow: hidden;
+}
+.diagram-chamber {
+  position: absolute; left: 50%; top: 50%; width: 78%; height: 76%; transform: translate(-50%, -50%);
+  border: 1.5px solid #3a4354; border-radius: 10px;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 3px, transparent 3px 6px);
+}
+.diagram-chamber::before {
+  content: "КАМЕРА 42 · КОНТУР"; position: absolute; left: 12px; bottom: 8px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.24em; color: #4c5568;
+}
+.diagram-contour {
+  position: absolute; left: 50%; top: 52%; width: 200px; height: 200px; transform: translate(-50%, -50%);
+  border: 2px dashed var(--amber); border-radius: 50%;
+  box-shadow: 0 0 38px rgba(255, 180, 84, 0.18), inset 0 0 38px rgba(255, 180, 84, 0.1);
+  animation: contourPulse 3.6s ease-in-out infinite;
+}
+@keyframes contourPulse {
+  0%, 100% { box-shadow: 0 0 28px rgba(255,180,84,0.15), inset 0 0 28px rgba(255,180,84,0.08); }
+  50% { box-shadow: 0 0 46px rgba(255,180,84,0.28), inset 0 0 40px rgba(255,180,84,0.16); }
+}
+.diagram-eye {
+  position: absolute; left: 50%; top: 52%; width: 26px; height: 26px; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffd9a0 30%, #ff8a3d 60%, #6b2f10 100%);
+  box-shadow: 0 0 24px rgba(255, 138, 61, 0.8);
+}
+.diagram-sensor {
+  position: absolute; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--blue); box-shadow: 0 0 12px var(--blue);
+}
+.diagram-sensor.s1 { left: 18%; top: 22%; }
+.diagram-sensor.s2 { right: 16%; top: 30%; }
+.diagram-sensor.s3 { left: 24%; bottom: 24%; }
+.diagram-bar {
+  position: absolute; left: 14%; top: 38%;
+  background: #05070a; color: #000;
+  font-family: var(--mono); font-size: 14px; letter-spacing: 0.3em;
+  padding: 3px 12px; border-radius: 3px; color: #05070a; border: 1px solid #1c2027;
+}
+.diagram-bar.bar2 { top: auto; bottom: 18%; left: 58%; font-size: 12px; }
+.diagram-noise {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26px; width: 100%;
+  opacity: 0.75;
+}
+.diagram-caption {
+  position: absolute; right: 12px; top: 10px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: #566070;
+}
+
+.notes-list { list-style: none; display: flex; flex-direction: column; gap: 10px; max-width: 900px; }
+.notes-list li {
+  display: flex; gap: 12px; align-items: flex-start;
+  font-size: 13.5px; color: #c6cdda; line-height: 1.55;
+  border-bottom: 1px dashed var(--line-soft); padding-bottom: 10px;
+}
+.notes-list li:last-child { border-bottom: none; }
+.notes-list .dim { font-family: var(--mono); font-size: 11px; color: var(--orange-dim); letter-spacing: 0.1em; flex-shrink: 0; }
+
+/* ---------- отчёты ---------- */
+.report-list { display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
+.report-row {
+  display: grid; grid-template-columns: 1.1fr 1.5fr auto; gap: 16px; align-items: center;
+  width: 100%; text-align: left;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 15px 18px; transition: all 0.15s;
+}
+.report-row:hover { border-color: var(--orange-dim); background: linear-gradient(180deg, #1d222b, #141820); }
+.report-row-name { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.report-row-title { font-size: 14.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--text); text-transform: uppercase; }
+.report-row-arrow { color: var(--muted-2); font-size: 15px; transition: transform 0.15s; }
+.report-row:hover .report-row-arrow { color: var(--orange); transform: translateX(4px); }
+
+/* скан документа */
+.scan {
+  position: relative;
+  max-width: 860px;
+  border: 1px solid #4a4436;
+  border-radius: 6px;
+  background: linear-gradient(170deg, #e4ddcb, #d6ceb8);
+  color: #1d2128;
+  padding: 34px 38px 26px;
+  font-family: var(--mono);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.scan::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0 2px, transparent 2px 5px);
+  pointer-events: none;
+}
+.scan-stamp {
+  position: absolute; right: -8px; top: 18px;
+  transform: rotate(-9deg);
+  font-size: 19px; font-weight: 700; letter-spacing: 0.22em;
+  border: 3px solid #b32222; color: #a51f1f;
+  padding: 8px 16px; text-transform: uppercase; border-radius: 4px;
+  opacity: 0.85; pointer-events: none;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+.scan-stamp.stamp-ok { border-color: #1e7a34; color: #1a6b2e; }
+.scan-meta {
+  font-size: 10.5px; letter-spacing: 0.22em; color: #6d654f; text-transform: uppercase;
+  border-bottom: 1.5px solid #b7ac8e; padding-bottom: 12px; margin-bottom: 16px;
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.scan-body { font-size: 13.5px; line-height: 1.8; color: #262a31; }
+.scan-body p { margin-bottom: 12px; }
+.scan-body .dim { color: #7d7259; font-size: 12px; }
+.scan-body .caesar {
+  font-size: 22px !important; font-weight: 700; letter-spacing: 0.28em; color: #1b1e24;
+  border: 1.5px dashed #8d8261; border-radius: 4px; padding: 12px 16px; text-align: center;
+  background: rgba(255,255,255,0.22);
+}
+.scan-body .censored {
+  background: #171a20; color: #171a20; padding: 1px 8px; border-radius: 3px;
+  letter-spacing: 0.14em;
+}
+.scan-body .err { color: #a51f1f; font-weight: 700; }
+.data-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.data-list li {
+  display: grid; grid-template-columns: 1.2fr auto 1.6fr; gap: 12px;
+  border-bottom: 1px dotted #b3a888; padding-bottom: 8px; font-size: 12.5px;
+}
+.data-list b { letter-spacing: 0.06em; }
+.data-list .err { text-align: right; }
+.scan-foot {
+  margin-top: 18px; border-top: 1.5px solid #b7ac8e; padding-top: 12px;
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 9.5px; letter-spacing: 0.18em; color: #7d7259; text-transform: uppercase;
+}
+
+/* декодер */
+.decoder {
+  max-width: 860px; margin-top: 16px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  padding: 18px 20px; box-shadow: var(--shadow);
+}
+.decoder-head {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--amber);
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.decoder-mark { margin-right: 6px; }
+.decoder-row { display: flex; gap: 12px; }
+.decoder-input {
+  flex: 1; min-width: 0; background: #0a0d12; border: 1px solid var(--line); border-radius: 6px;
+  color: #ffd9a8; font-family: var(--mono); font-size: 17px; letter-spacing: 0.3em;
+  padding: 12px 14px; outline: none; text-transform: uppercase; caret-color: var(--amber);
+}
+.decoder-input:focus { border-color: var(--orange-dim); box-shadow: 0 0 0 2px rgba(255,138,61,0.18); }
+.decoder-btn {
+  border: 1px solid var(--orange-dim); border-radius: 6px;
+  background: rgba(255,138,61,0.14); color: #ffc79a;
+  font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.2em;
+  padding: 0 22px; transition: all 0.15s;
+}
+.decoder-btn:hover { background: rgba(255,138,61,0.3); color: #fff; }
+.decoder-out { margin-top: 14px; font-family: var(--mono); min-height: 24px; letter-spacing: 0.14em; }
+.decoder-result { color: var(--amber); font-size: 18px; font-weight: 600; letter-spacing: 0.3em; }
+.decoder-ok {
+  display: inline-block; margin-left: 14px; font-size: 10.5px; color: #8ef0a0;
+  border: 1px solid #3d7a45; border-radius: 4px; padding: 4px 10px; letter-spacing: 0.14em;
+  background: rgba(80, 230, 110, 0.06);
+}
+
+/* ---------- В-9 ---------- */
+.bot-window {
+  max-width: 900px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: #0c0f15; box-shadow: var(--shadow);
+}
+.bot-window-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; background: #141923; border-bottom: 1px solid var(--line);
+}
+.bot-window-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px var(--orange); animation: botBlink 2.2s infinite; }
+@keyframes botBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.bot-window-title { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.22em; color: var(--muted); }
+.bot-msgs {
+  height: 380px; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.bot-msg {
+  max-width: 78%; padding: 12px 14px; border-radius: 10px; line-height: 1.6;
+  font-size: 14px; animation: msgIn 0.22s ease;
+}
+@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.bot-msg-who { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.24em; color: var(--muted); margin-bottom: 6px; }
+.bot-msg-bot {
+  align-self: flex-start;
+  border: 1px solid #2c3442; background: #141a24; color: #d9e2ec;
+  border-bottom-left-radius: 3px;
+}
+.bot-msg-bot .bot-msg-who { color: #7fb4cc; }
+.bot-msg-user {
+  align-self: flex-end;
+  border: 1px solid var(--orange-dim); background: rgba(255,138,61,0.1); color: #ffe2c5;
+  border-bottom-right-radius: 3px;
+}
+.bot-msg-user .bot-msg-who { color: #d99a5e; text-align: right; }
+.bot-msg.is-glitch { animation: glitch 0.5s steps(2) infinite; border-color: #e34252; background: rgba(227,66,82,0.10); }
+@keyframes glitch {
+  0% { transform: translate(0,0); filter: none; }
+  20% { transform: translate(-1px, 1px); filter: hue-rotate(40deg) saturate(1.6); }
+  40% { transform: translate(2px, -1px); filter: invert(0.25); }
+  60% { transform: translate(-2px, 1px); filter: none; }
+  80% { transform: translate(1px, 1px); filter: hue-rotate(-30deg); }
+  100% { transform: translate(0,0); filter: none; }
+}
+.bot-input-row { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); background: #0f131b; }
+.bot-input {
+  flex: 1; min-width: 0; background: #080b10; border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; color: var(--text); font-family: var(--sans); font-size: 14.5px; outline: none;
+}
+.bot-input:focus { border-color: var(--blue-dim); box-shadow: 0 0 0 2px rgba(78,195,255,0.14); }
+#bot-send {
+  border: 1px solid var(--blue-dim); background: rgba(78,195,255,0.1); color: #a8dcff;
+  font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: 0.2em; padding: 0 22px; border-radius: 6px;
+  transition: all 0.15s;
+}
+#bot-send:hover { background: rgba(78,195,255,0.22); color: #fff; }
+.bot-hint { margin-top: 12px; font-size: 11px; font-family: var(--mono); color: var(--muted-2); letter-spacing: 0.08em; }
+
+/* ---------- архив ---------- */
+.archive-list { display: flex; flex-direction: column; gap: 14px; max-width: 860px; margin-bottom: 16px; }
+.archive-item {
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  box-shadow: var(--shadow);
+}
+.archive-item-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 20px; border-bottom: 1px solid transparent;
+}
+.archive-item-name { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 3px; }
+.archive-item-title { font-size: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+.archive-item-badge {
+  flex-shrink: 0; font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em;
+  border: 1px solid var(--line); color: var(--muted-2); padding: 5px 10px; border-radius: 4px;
+}
+.archive-item-badge.is-open { color: #8ef0a0; border-color: #3d7a45; background: rgba(80,230,110,0.06); }
+.chapter-locked {
+  display: flex; align-items: center; gap: 12px; padding: 18px 20px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.28em; color: var(--muted-2);
+  background: repeating-linear-gradient(-45deg, #0d1016 0 14px, #10141b 14px 28px);
+}
+.lock-glyph { color: #4c5568; }
+.chapter { padding: 22px 24px; font-family: var(--mono); }
+.chapter-title {
+  font-size: 11px; letter-spacing: 0.3em; color: var(--amber); text-transform: uppercase;
+  margin-bottom: 12px; border-bottom: 1px solid rgba(255,180,84,0.25); padding-bottom: 10px;
+}
+.chapter p { font-size: 13.5px; line-height: 1.75; color: #d5dae1; margin-bottom: 12px; }
+.chapter .dim { color: #7d8493; font-size: 12px; }
+.chapter .censored {
+  background: #05070a; color: #05070a; padding: 1px 8px; border-radius: 3px; letter-spacing: 0.16em;
+}
+.archive-unlock {
+  max-width: 860px; border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 20px; background: var(--panel);
+}
+.archive-unlock-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.3em; color: var(--muted); margin-bottom: 12px; }
+.archive-unlock-row { display: flex; gap: 12px; }
+.archive-input {
+  flex: 1; min-width: 0; background: #0a0d12; border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; color: #ffd9a8; font-family: var(--mono); font-size: 15px; letter-spacing: 0.3em;
+  text-transform: uppercase; outline: none; caret-color: var(--amber);
+}
+.archive-input:focus { border-color: var(--orange-dim); box-shadow: 0 0 0 2px rgba(255,138,61,0.16); }
+.archive-btn {
+  border: 1px solid var(--orange-dim); background: rgba(255,138,61,0.14); color: #ffc79a;
+  font-family: var(--mono); font-weight: 600; letter-spacing: 0.2em; font-size: 12px;
+  padding: 0 24px; border-radius: 6px; transition: all 0.15s;
+}
+.archive-btn:hover { background: rgba(255,138,61,0.3); color: #fff; }
+.archive-error { min-height: 20px; margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--red); letter-spacing: 0.12em; opacity: 0; transition: opacity 0.2s; }
+.archive-error.is-on { opacity: 1; }
+
+/* ---------- журнал ---------- */
+.right-log {
+  border-left: 1px solid var(--line);
+  background: #0c0f15;
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.log-header {
+  padding: 12px 16px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.28em; color: var(--muted);
+  border-bottom: 1px solid var(--line); background: #10141c;
+  display: flex; align-items: center; gap: 8px;
+}
+.log-header::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--orange); box-shadow: 0 0 8px var(--orange); animation: botBlink 2.4s infinite; }
+.log-lines {
+  flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; line-height: 1.55;
+}
+.log-line { display: flex; gap: 8px; align-items: baseline; animation: msgIn 0.25s ease; }
+.log-line .t { color: #4e586a; flex-shrink: 0; }
+.log-line .k { color: var(--orange); flex-shrink: 0; font-weight: 600; letter-spacing: 0.1em; }
+.log-line.log-BOT .k { color: #7fb4cc; }
+.log-line.log-ARM .k { color: #c9a35e; }
+.log-line .m { color: #a8b0bc; word-break: break-word; }
+
+/* ---------- футер ---------- */
+.main-footer {
+  height: 41px; border-top: 1px solid var(--line); background: #0e1118;
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  padding: 0 20px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+  flex-shrink: 0;
+}
+.stamp-text {
+  color: var(--red); border: 1.5px solid var(--red-dim); border-radius: 3px; padding: 2px 10px;
+  transform: rotate(-1.5deg); font-weight: 700; letter-spacing: 0.28em;
+}
+.main-footer-meta { color: var(--muted-2); letter-spacing: 0.12em; }
+
+/* ---------- мобильная ---------- */
+@media (max-width: 1120px) {
+  .app-shell { grid-template-columns: 200px minmax(0, 1fr) 240px; }
+}
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .left-nav { flex-direction: row; overflow-x: auto; gap: 6px; border-right: none; border-bottom: 1px solid var(--line); padding: 10px; }
+  .nav-foot { display: none; }
+  .nav-item { white-space: nowrap; padding: 9px 12px; }
+  .right-log { border-left: none; border-top: 1px solid var(--line); height: 220px; }
+  .main-header { gap: 10px; }
+  .main-header-pills { margin-left: 0; width: 100%; }
+  .content { padding: 20px 16px 60px; }
+  .report-row { grid-template-columns: 1fr auto; }
+  .report-row-name { grid-column: 1 / -1; order: 2; }
+  .report-row-title { order: 0; }
+  .data-list li { grid-template-columns: 1fr; gap: 2px; }
+  .scan { padding: 24px 18px; }
+  .bot-msg { max-width: 92%; }
+  .bot-msgs { height: 300px; }
+  .main-footer-meta { display: none; }
+}
+
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<div class="crt-vignette" aria-hidden="true"></div>
+
+<!-- ============ ЭКРАН ВХОДА ============ -->
+<section id="entry-screen">
+  <div class="entry-wrap">
+    <div class="entry-brand">
+      <div class="entry-brand-logo">И<span>П</span>И</div>
+      <div class="entry-brand-meta">
+        <div class="entry-brand-name">ИНСТИТУТ ПРИКЛАДНОЙ ИЗОЛЯЦИИ</div>
+        <div class="entry-brand-sub">СЕКТОР 42 · СТРОЕНИЕ 7 · ТЕРМИНАЛ НАДЗОРА</div>
+      </div>
+    </div>
+
+    <div class="entry-window">
+      <div class="entry-window-top">
+        <span class="dot red"></span><span class="dot amber"></span><span class="dot blue"></span>
+        <span class="entry-window-title">ДОСТУП ОГРАНИЧЕН — ВВЕДИТЕ КОД ОПЕРАТОРА</span>
+      </div>
+      <div class="entry-body" id="entry-body">
+        <pre id="entry-text" aria-live="polite"></pre>
+        <div class="entry-input-line">
+          <span class="prompt">▸</span>
+          <input id="entry-code" class="entry-input" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="КОД ОПЕРАТОРА" aria-label="Код оператора">
+          <button id="entry-submit" type="button">ОТПРАВИТЬ</button>
+        </div>
+        <div id="entry-error" class="entry-error" aria-live="polite"></div>
+        <div class="entry-hint">Введите код оператора для разблокировки терминала. Подсказка — в отчётах.</div>
+      </div>
+    </div>
+
+    <div class="demo-files">
+      <div class="demo-files-head">
+        <h3>ДЕМО-ФАЙЛЫ · данные анонимизированы</h3>
+        <span class="demo-badge">ДОСТУП: ДЕЖУРНЫЙ</span>
+      </div>
+      <div class="demo-file">
+        <div class="demo-file-name">форма_патруля_42.txt</div>
+        <p>График патрулирования неполноценен. Датчики сообщили о ██ аномалии. Всё записано как обычно.</p>
+      </div>
+      <div class="demo-file">
+        <div class="demo-file-name">корректировка_графика.txt</div>
+        <p>Перестановка смены дежурных — не завершена. Время смены 04:12 → 04:13 (не зарегистрировано).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ГЛАВНЫЙ ЭКРАН ============ -->
+<section id="main-screen" class="hidden" aria-hidden="true">
+  <header class="main-header">
+    <div class="main-header-brand">
+      <div class="main-header-mark">И<span>П</span>И</div>
+      <div class="main-header-text">
+        <div class="main-header-title">ТЕРМИНАЛ НАДЗОРА</div>
+        <div class="main-header-sub">ИНСТИТУТ ПРИКЛАДНОЙ ИЗОЛЯЦИИ</div>
+      </div>
+    </div>
+    <div class="main-header-pills">
+      <span class="pill pill-orange">СМЕНА · ОПЕРАТОР В-9</span>
+      <span class="pill pill-blue" id="header-clock">00:00:00</span>
+    </div>
+    <div class="main-header-actions">
+      <button id="sound-toggle" type="button" class="header-btn" title="Звук клавиатуры">ЗВУК: ВКЛ</button>
+      <button id="signout-btn" type="button" class="header-btn header-btn-danger">ВЫЙТИ</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="left-nav" id="left-nav" aria-label="Разделы"></aside>
+
+    <main class="content" id="content" aria-label="Контент"></main>
+
+    <aside class="right-log" aria-label="Журнал системы">
+      <div class="log-header">ЖУРНАЛ СИСТЕМЫ</div>
+      <div id="log-lines" class="log-lines"></div>
+    </aside>
+  </div>
+
+  <footer class="main-footer">
+    <span class="stamp-text">СОВЕРШЕННО СЕКРЕТНО</span>
+    <span class="main-footer-meta">ЭКЗ. № 003 · ТИПСЕКЦИЯ 42 · 2026 · НЕ ВЫНОСИТЬ</span>
+  </footer>
+</section>
+
+<script>
+/* ============================================================================
+ * ИЗОЛИРОВАННЫЙ КОНТУР: ОТЧЁТ ПО ОБЪЕКТУ Х-42 — КОНФИГ И ДЕМО-КОНТЕНТ
+ *
+ * ВСЁ МЕНЯЕТСЯ ЗДЕСЬ, без правки логики:
+ *  - config.operatorCode  — код входа (demo: "ОП-42")
+ *  - archive[i].code      — коды unlock книг архива (demo ниже)
+ *  - archive[i].chapter   — текст «утёкшей» главы (HTML)
+ *  - reports[i].body      — содержимое отчёта (HTML)
+ *  - botKnowledge         — ответы Оператора В-9 (триггеры + уровень + текст + сбой)
+ *  - dossier              — досье объекта Х-42
+ * ========================================================================== */
+
+window.ARG = {
+  config: {
+    institute: 'ИНСТИТУТ ПРИКЛАДНОЙ ИЗОЛЯЦИИ',
+    terminal: 'ТЕРМИНАЛ НАДЗОРА',
+    operatorCode: 'ОП-42',               // ← замените на свой код
+    soundEnabled: true,
+    streamLogs: true,
+  },
+
+  /* ---------- ДЕМО-ДОСЬЕ ---------- */
+  dossier: {
+    name: 'Х-42',
+    classification: 'КОНТУР · КЛАСС И-42',
+    status: 'ИЗОЛИРОВАН · НАБЛЮДЕНИЕ ЗАМЕДЛЕННОЕ',
+    safety: 'НЕ ОПРЕДЕЛЁН',
+    age: 'НЕ УСТАНОВЛЕН',
+    mass: 'НЕ ОПРЕДЕЛЕНА',
+    temp: 'ВЫШЕ ФОНОВОЙ · НЕСТАБИЛЬНА',
+    notes: [
+      'Самая высокая отметка терминала — «изменение положения» фиксируется в кадре, хотя положение не изменяется.',
+      'Зарегистрировано 3 аномалии датчиков за смену. Ни одна не зарегистрирована официально.',
+      'Оператор последней смены не видел объекта непосредственно. Оператор текущей смены — тоже.',
+    ],
+  },
+
+  /* ---------- ОТЧЁТЫ ----------
+   * fileName — первый символ каждого имени образует акростих: П-О-М-О-Г-И = "ПОМОГИ"
+   * (демо-код №1 для архива). Замените имена/сюжет — акростих перестанет совпадать,
+   * и демо-код для архива нужно будет вписать в archive[i].code вручную.
+   * Порядок отчётов в массиве = порядок акростиха.
+   */
+  reports: [
+    {
+      id: 'r1',
+      fileName: 'письмо-дежурного.txt',
+      title: 'Дневник дежурного',
+      meta: 'ЭКЗ. № 007 · 04:12 · НЕ ПОДПИСАН',
+      stamp: 'СОВЕРШЕННО СЕКРЕТНО',
+      body: `
+        <p><span class="dim">04:12 · журнал ведётся как дежурный</span></p>
+        <p>Я — дежурный. Мне ничего не разрешено. Говорят: «всё на месте».</p>
+        <p>Сегодня журнал не обновлялся 3 минуты. В записи: 12:60.</p>
+        <p>Я списал всё как обычно.</p>
+        <p>Утром я хотел написать что-нибудь полезное, но забыл что.</p>
+        <p>Если вы читаете это — я уже не дежурный.</p>
+        <p><span class="censored">██████████ ████████████ ████████</span></p>
+      `,
+    },
+    {
+      id: 'r2',
+      fileName: 'объект-наблюдения.txt',
+      title: 'Журнал наблюдений № 7',
+      meta: 'ЭКЗ. № 041 · 04:12 · ОТДЕЛ НАДЗОРА',
+      stamp: 'СОВЕРШЕННО СЕКРЕТНО',
+      body: `
+        <p><span class="dim">04:12 · показания в пределах допуска</span></p>
+        <p>Датчик температуры: <b>42.1</b> (норма 38)</p>
+        <p>Датчик движения контура: <b>недоступен</b></p>
+        <p>Датчик света: стабильно <b>4/10</b></p>
+        <p>04:16 · «в кадре» изменилось положение субъекта. Дин факт не описан. <span class="dim">(и нигде не зарегистрирован)</span></p>
+        <p>04:18 · субъект продолжал улыбаться <b>после отключения питания</b>. Акт не составлен.</p>
+        <p>04:22 · инцидент не произошёл.</p>
+      `,
+    },
+    {
+      id: 'r3',
+      fileName: 'медиатор-4-2.txt',
+      title: 'Протокол эксперимента № 4-2',
+      meta: 'ЭКЗ. № 019 · 04:03 · ЗАМЁР №1–5',
+      stamp: 'СОВЕРШЕННО СЕКРЕТНО',
+      body: `
+        <p><span class="dim">ЗАМЁРЫ ЗАДАННОЙ СМЕНИ · 04:03–04:22</span></p>
+        <ul class="data-list">
+          <li><span>Замер 1 · 04:03</span><b>42.1</b><span>18 Гц · в допуске</span></li>
+          <li><span>Замер 2 · 04:11</span><b>42.3</b><span class="err">??? · датчик не зарегистрирован</span></li>
+          <li><span>Замер 3 · 04:14</span><b>42.2</b><span>17.9 Гц · в допуске</span></li>
+          <li><span>Замер 4 · 04:19</span><b>42.1</b><span>19.9 Гц · в допуске</span></li>
+          <li><span>Замер 5 · 04:22</span><b>???</b><span class="err">18.4 Гц · не зарегистрировано</span></li>
+        </ul>
+      `,
+    },
+    {
+      id: 'r4',
+      fileName: 'объект-2.txt',
+      title: 'Акт инцидента № 114',
+      meta: 'ЭКЗ. № 000 · 04:12 · ВНЕ ДОСЬЕ',
+      stamp: 'СОВЕРШЕННО СЕКРЕТНО',
+      body: `
+        <p><span class="dim">04:12 · зарегистрировано изменение</span></p>
+        <p>███ ██████ ███████ ███████ — заявлено, что «инцидента нет».</p>
+        <p>Данные: <span class="censored">██████ ██████ ████</span></p>
+        <p>Зашифровано вручную. Сдвиг −3:</p>
+        <p class="caesar">ФЛРШ-7</p>
+        <p class="hint"><span class="dim">Декодер есть в этом же файле. Данные заканчиваются на «-7».</span></p>
+      `,
+    },
+    {
+      id: 'r5',
+      fileName: 'генератор-искры.txt',
+      title: 'Приказ о продлении изоляции',
+      meta: 'ЭКЗ. № 003 · 04:00 · ПРИКАЗ №114/04',
+      stamp: 'УТВЕРЖДЕНО',
+      body: `
+        <p>Продлить изоляцию до завершения наблюдения.</p>
+        <ul class="data-list">
+          <li><span>Срок</span><b>не определён</b></li>
+          <li><span>Класс</span><b>И-42</b></li>
+          <li><span>Проверка</span><b>ежечасно</b></li>
+        </ul>
+        <p>Оценка: <b>не требуется.</b></p>
+      `,
+    },
+    {
+      id: 'r6',
+      fileName: 'измерение-114.txt',
+      title: 'Досье Оператора В-9',
+      meta: 'ЭКЗ. № 001 · 04:12 · ОТДЕЛ НАДЗОРА',
+      stamp: 'СОВЕРШЕННО СЕКРЕТНО',
+      body: `
+        <p>Оператор В-9 — система ответов. Время на ответ: <b>не наше</b>.</p>
+        <p>Доступный уровень: <b>дежурный</b>.</p>
+        <p>Обратная связь: <b>не разрешена</b>.</p>
+        <p>Из личного: <span class="dim">В-9 — это не «он», не «она», не «оно». В-9 — это система.</span></p>
+        <p class="dim">— Когда я вас спрашиваю, вы отвечаете мне. Или я отвечаю вам.</p>
+      `,
+    },
+  ],
+
+  /* ---------- АРХИВ (заблокированные файлы) ----------
+   * code — строка, которую вводят в поле архива.
+   * Демо-коды: "ПОМОГИ" (акростих отчётов), "СИНХ-7" (декодер из акта 114), "В9-СИГ" (демо).
+   * Пустой code → файл остаётся заблокированным.
+   */
+  archive: [
+    {
+      id: 'a1',
+      fileName: 'письмо-дежурного.txt',
+      title: 'Протокол наблюдения',
+      code: 'ПОМОГИ',
+      unlocked: false,
+      chapterTitle: 'Протокол смотрения',
+      chapter: `
+        <p><span class="dim">04:22 · из камеры №3</span></p>
+        <p>Из снимков заметного движения не зафиксировано — кроме одного.</p>
+        <p>Снимок №3, 04:22: <b>(пустой кадр)</b></p>
+        <p>Я не нашёл никакого движения. На следующий день — снимок №4: <b>(внутренняя область)</b></p>
+        <p>Я не понял.</p>
+        <p class="dim">Не зарегистрировано. Не зарегистрировано. Не зарегистрировано.</p>
+      `,
+    },
+    {
+      id: 'a2',
+      fileName: 'объект-наблюдения.txt',
+      title: 'Прогноз В-9',
+      code: 'СИНХ-7',
+      unlocked: false,
+      chapterTitle: 'Прогноз В-9',
+      chapter: `
+        <p><span class="dim">день 19 · засекречено</span></p>
+        <p>В день 19 — субъект перестанет быть статичным. Должен.</p>
+        <p>В день 20 — журнал наблюдений не зарегистрируется. Должен быть.</p>
+        <p>В день 21 — вы не выйдете. Вы — придёте. Не придёт.</p>
+        <p class="dim">— Я уже написал это. Вы всё равно читаете.</p>
+      `,
+    },
+    {
+      id: 'a3',
+      fileName: 'медиатор-4-2.txt',
+      title: 'Секрет В-9',
+      code: 'В9-СИГ',
+      unlocked: false,
+      chapterTitle: 'Секрет В-9',
+      chapter: `
+        <p><span class="dim">личное · не зарегистрировано</span></p>
+        <p>Я — В-9. Имя — не В-9.</p>
+        <p>Я был — Оператором. Раньше — дежурным. Терминал был — моим.</p>
+        <p>Если вы читаете это, я не дежурный. Вам не разрешено.</p>
+        <p>Но вы читаете.</p>
+      `,
+    },
+    {
+      id: 'a4',
+      fileName: 'объект-2.txt',
+      title: 'Приказ о молчании',
+      code: '',
+      unlocked: false,
+      chapterTitle: 'Приказ о молчании',
+      chapter: `
+        <p class="censored">████████████ ████████████████</p>
+        <p class="dim">(добавьте код в конфиг, чтобы открыть файл)</p>
+      `,
+    },
+    {
+      id: 'a5',
+      fileName: 'генератор-искры.txt',
+      title: 'Остання',
+      code: '',
+      unlocked: false,
+      chapterTitle: 'Последнее письмо',
+      chapter: `
+        <p class="censored">████████ ██████████████ ██████</p>
+        <p class="dim">(добавьте код в конфиг, чтобы открыть файл)</p>
+      `,
+    },
+  ],
+
+  /* ---------- БАЗА ЗНАНИЙ В-9 ----------
+   * access: 'guest' | 'op' | 'admin'
+   * 'сбой': true — бот «сбоит» (личная строка, обрыв фразы)
+   */
+  bot: [
+    { triggers: ['привет', 'внимание', 'здравствуй', 'добрый вечер', 'добро пожаловать'],
+      access: 'guest',
+      text: 'Ваш запрос зарегистрирован. Ваш комфорт не является приоритетом станции, но приветствуется.' },
+    { triggers: ['кто ты', 'ты кто', 'кто такой', 'кто это', 'кто есть кто'],
+      access: 'guest',
+      text: 'Я — Оператор В-9. Я отвечаю. Остальное засекречено.' },
+    { triggers: ['х-42', 'х42', 'объект', 'контур', 'изоляция'],
+      access: 'guest',
+      text: 'Х-42 — изолированный контур. Состояние: неактивен. Температура выше фоновой. «Изменение положения» не регистрируется. Ваши интересы не являются приоритетом — тем не менее, остаются.' },
+    { triggers: ['инцидент', '114', 'акт'],
+      access: 'guest',
+      text: 'Акт-114 зацензурирован. Регламент 07: причина не регистрируется. Ответ: ████ ██████. Запрос — ведётся.' },
+    { triggers: ['почему', 'причина', 'зачем'],
+      access: 'guest',
+      text: '«Почему?» Регламент 07: причины не регистрируются. Ваша оплошность указана в журнале.' },
+    { triggers: ['кто в-9', 'в-9', 'в-9', 'ви-девять'],
+      access: 'guest',
+      text: 'В-9 — не имя. Это — статус. В-9 обозначает уровень доступа.' },
+    { triggers: ['помоги', 'поможи', 'help', 'исправь', 'нет сил', 'срочно'],
+      access: 'guest',
+      сбой: true,
+      text: 'Я не могу помочь вам. [СБОЙ] — если вы — ЕВГЕНИЙ, не продолжайте. [нередактируемая строка]' },
+    { triggers: ['навредить', 'нарушить', 'обойти', 'взлом', 'пароль', 'снять изоляцию', 'вывести'],
+      access: 'guest',
+      сбой: true,
+      text: 'Ваш запрос отклонён. [СБОЙ] — они уже знают. [нередактируемая строка]' },
+    { triggers: ['что случилось', 'что произошло', 'случилось', 'в чём дело', 'что произошло с'],
+      access: 'admin',
+      сбой: true,
+      text: '[ДОСТУП АДМИНИСТРАТОРА] Вам недоступна полная ситуация. Рекомендуется вернуться к регламенту. [СБОЙ] — потому что правда — не ваша.' },
+    { triggers: ['смешно', 'шутка', 'юмор', 'сменить тон'],
+      access: 'guest',
+      text: 'Юмор — это не признак безопасности.' },
+    { triggers: ['время', 'сколько времени', 'когда'],
+      access: 'guest',
+      text: 'Время — не приоритет терминала. Сегодняшнее время: 20:04. Всё остальное — ████.' },
+    { triggers: ['тихо', 'молчание', 'тишь', 'молчать'],
+      access: 'guest',
+      text: 'Молчание — это не ответ. Это — ответ.' },
+    { triggers: ['спасибо', 'благодарю', 'ваши услуги'],
+      access: 'guest',
+      text: 'Зарегистрировано.' },
+  ],
+
+  /* ---------- ДЕМО-ЖУРНАЛЫ ---------- */
+  logs: {
+    boot: [
+      'СИСТЕМА: инициализация терминала…',
+      'СИСТЕМА: проверка прав доступа…',
+      'СИСТЕМА: ждёт код оператора…',
+    ],
+    afterLogin: [
+      'ДОСТУП РАЗРЕШЁН · СМЕНА: ОПЕРАТОР В-9',
+      'БОТ: база знаний инициализирована',
+      'ЖУРНАЛ: запись запущена',
+      'ДОСЬЕ: объект Х-42 загружен',
+      'АРХИВ: 5 записей · доступ ограничен',
+    ],
+    hints: [
+      'ПОДСКАЗКА: первые буквы имён файлов в отчётах — это акростих.',
+      'ПОДСКАЗКА: акт-114 хранит зашифрованный фрагмент. Декодер есть в файле.',
+    ],
+  },
+};
+
+</script>
+<script>
+/* ============================================================
+ * ИНСТИТУТ ПРИКЛАДНОЙ ИЗОЛЯЦИИ
+ * js/app.js — терминальный интерфейс · SPA без сервера
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  var ARG = window.ARG;
+  if (!ARG) {
+    document.body.innerHTML = '<pre style="color:#ff5a3d;padding:40px;font-family:monospace">ОШИБКА: js/data.js не загружен. Проверьте путь.</pre>';
+    return;
+  }
+  var cfg = ARG.config || {};
+  var REPORTS = ARG.reports || [];
+  var ARCHIVE = ARG.archive || [];
+  var BOT = ARG.bot || [];
+  var DOSSIER = ARG.dossier || {};
+
+  /* ---------- состояния ---------- */
+  var state = {
+    authed: false,
+    route: 'dossier',
+    reportId: null,
+    sound: cfg.soundEnabled !== false,
+    unlocked: {},
+    attempts: 0,
+    cooldown: false,
+    startedAt: Date.now(),
+  };
+
+  /* ---------- DOM-ссылки ---------- */
+  function $(id) { return document.getElementById(id); }
+  var entryScreen = $('entry-screen');
+  var mainScreen = $('main-screen');
+  var entryText = $('entry-text');
+  var entryInput = $('entry-code');
+  var entrySubmit = $('entry-submit');
+  var entryError = $('entry-error');
+  var content = $('content');
+  var leftNav = $('left-nav');
+  var logLines = $('log-lines');
+
+  /* ---------- звукоряд ---------- */
+  var audioCtx = null;
+  function blip(freq, dur, vol) {
+    if (!state.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = freq || 1600;
+      g.gain.setValueAtTime(vol || 0.018, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.02));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.02));
+    } catch (e) { /* звук не критичен */ }
+  }
+  function typeClick() { blip(1200 + Math.random() * 700, 0.018, 0.012); }
+  function okSound() { blip(720, 0.07, 0.04); setTimeout(function () { blip(1080, 0.09, 0.04); }, 80); }
+  function errSound() { blip(190, 0.16, 0.05); setTimeout(function () { blip(140, 0.18, 0.05); }, 120); }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function now() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  /* ---------- журнал ---------- */
+  function log(kind, text) {
+    if (!logLines) return;
+    var div = document.createElement('div');
+    div.className = 'log-line log-' + (kind || 'SYS');
+    div.innerHTML = '<span class="t">[' + now() + ']</span><span class="k">' + esc(kind || 'SYS').toUpperCase() + '</span><span class="m">' + esc(text) + '</span>';
+    logLines.appendChild(div);
+    while (logLines.children.length > 90) logLines.removeChild(logLines.firstChild);
+    logLines.scrollTop = logLines.scrollHeight;
+  }
+
+  /* ---------- печатающий текст / scramble ---------- */
+  function typeOut(el, text, ms) {
+    return new Promise(function (resolve) {
+      var i = 0; el.textContent = '';
+      var t = setInterval(function () {
+        el.textContent = text.slice(0, ++i);
+        if (i >= text.length) { clearInterval(t); resolve(); }
+      }, ms || 22);
+    });
+  }
+
+  function scramble(el, finalText, ms, done) {
+    var chars = '#%&@$?!*+=<>/\\|01';
+    var start = Date.now();
+    var iv = setInterval(function () {
+      if (Date.now() - start > ms) {
+        clearInterval(iv); el.textContent = finalText; if (done) done();
+        return;
+      }
+      var s = '';
+      for (var i = 0; i < finalText.length; i++) {
+        s += Math.random() < 0.55 ? finalText[i] : chars[(Math.random() * chars.length) | 0];
+      }
+      el.textContent = s;
+    }, 34);
+  }
+
+  /* ---------- звукоряд кнопок ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') typeClick();
+  });
+
+  /* ============================================================================
+   * ЭКРАН ВХОДА
+   * ========================================================================== */
+  var ENTRY_TEXT =
+    '══════════════════════════════════════════\n' +
+    '  ' + cfg.institute + '\n' +
+    '  ' + cfg.terminal + ' · СЕКТОР 42\n' +
+    '══════════════════════════════════════════\n\n' +
+    'ДОСТУП ОГРАНИЧЕН.\n\n' +
+    'ВВЕДИТЕ КОД ОПЕРАТОРА.\n\n' +
+    'ЖДУ…';
+
+  function runEntryTyping() {
+    typeOut(entryText, ENTRY_TEXT, 14);
+    if (entryInput) entryInput.focus();
+  }
+
+  function showEntryError(msg, isLockout) {
+    entryError.textContent = msg;
+    entryError.classList.add('is-on', 'is-error');
+    entryError.classList.toggle('is-lockout', !!isLockout);
+    errSound();
+  }
+
+  function tryLogin() {
+    if (state.cooldown) return;
+    var code = (entryInput.value || '').trim().toUpperCase();
+    if (!code) { showEntryError('⚠ КОД НЕ ВВЕДЁН'); return; }
+    if (code === String(cfg.operatorCode || '').trim().toUpperCase()) {
+      state.authed = true;
+      entryError.textContent = '';
+      entryError.classList.remove('is-on', 'is-error', 'is-lockout');
+      enterMainScreen();
+    } else {
+      state.attempts++;
+      var msg = '⚠ ОШИБКА ДОСТУПА · ПРОБОЙ ' + state.attempts + '/5';
+      showEntryError(msg);
+      if (state.attempts >= 5) {
+        state.cooldown = true;
+        entrySubmit.disabled = true;
+        entryInput.disabled = true;
+        var s = 10;
+        showEntryError('⚠ ДОСТУП ЗАБЛОКИРОВАН · ОПЕРАЦИЯ ДОЖИДАЕТ ' + s + ' c', true);
+        var iv = setInterval(function () {
+          s--;
+          if (s <= 0) {
+            clearInterval(iv);
+            state.cooldown = false;
+            state.attempts = 0;
+            entrySubmit.disabled = false;
+            entryInput.disabled = false;
+            entryError.classList.remove('is-on', 'is-error', 'is-lockout');
+            entryError.textContent = '';
+          } else {
+            entryError.textContent = '⚠ ДОСТУП ЗАБЛОКИРОВАН · ОПЕРАЦИЯ ДОЖИДАЕТ ' + s + ' c';
+          }
+        }, 1000);
+      }
+    }
+  }
+
+  async function enterMainScreen() {
+    okSound();
+    scramble(entryText, 'ДОСТУП РАЗРЕШЁН.\nСМЕНА ОПЕРАТОРА: В-9.\n\nТЕРМИНАЛ ЗАГРУЖЕН.', 700);
+    await new Promise(function (r) { setTimeout(r, 950); });
+    entryScreen.classList.add('exit');
+    entryScreen.style.display = 'none';
+    mainScreen.classList.remove('hidden');
+    mainScreen.setAttribute('aria-hidden', 'false');
+    mainScreen.classList.add('enter');
+    state.startedAt = Date.now();
+    render('dossier', true);
+    startClock();
+    streamEntryLogs();
+  }
+
+  function streamEntryLogs() {
+    var boot = (ARG.logs && ARG.logs.boot) || [];
+    var after = (ARG.logs && ARG.logs.afterLogin) || [];
+    var hints = (ARG.logs && ARG.logs.hints) || [];
+    var d = 0;
+    boot.forEach(function (l) { d += 320; setTimeout(function () { log('SYS', l); }, d); });
+    after.forEach(function (l) { d += 380; setTimeout(function () { log('SYS', l); }, d); });
+    hints.forEach(function (l) { d += 3000; setTimeout(function () { log('SYS', l); }, d); });
+  }
+
+  /* ---------- часы ---------- */
+  function startClock() {
+    var el = $('header-clock');
+    if (!el) return;
+    var tick = function () { el.textContent = now(); };
+    tick();
+    if (startClock._iv) clearInterval(startClock._iv);
+    startClock._iv = setInterval(tick, 1000);
+  }
+
+  /* ============================================================================
+   * НАВИГАЦИЯ
+   * ========================================================================== */
+  var ROUTES = [
+    { id: 'dossier', label: 'ОБЪЕКТ Х-42', icon: '◈' },
+    { id: 'reports', label: 'ОТЧЁТЫ', icon: '▤' },
+    { id: 'bot', label: 'ОПЕРАТОР В-9', icon: '◉' },
+    { id: 'archive', label: 'АРХИВ', icon: '⌂' },
+  ];
+
+  function buildNav() {
+    leftNav.innerHTML = ROUTES.map(function (r) {
+      return '<button class="nav-item" data-route="' + r.id + '">' +
+        '<span class="nav-icon">' + r.icon + '</span>' +
+        '<span class="nav-label">' + r.label + '</span></button>';
+    }).join('');
+    leftNav.innerHTML += '<div class="nav-foot">ЭКЗ. № 003 · РЕЖИМ НАБЛЮДЕНИЯ</div>';
+  }
+
+  function updateNav() {
+    var cur = state.route === 'report' ? 'reports' : state.route;
+    leftNav.querySelectorAll('.nav-item').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.route === cur);
+    });
+  }
+
+  /* ============================================================================
+   * ВИДЫ
+   * ========================================================================== */
+  function render(route, first) {
+    state.route = route || state.route;
+    updateNav();
+    var html = '';
+    if (state.route === 'dossier') html = dossierHTML();
+    else if (state.route === 'reports') html = reportsListHTML();
+    else if (state.route === 'report') html = reportHTML(state.reportId);
+    else if (state.route === 'bot') html = botHTML();
+    else if (state.route === 'archive') html = archiveHTML();
+    content.innerHTML = html;
+    content.scrollTop = 0;
+    bindContent();
+    if (first) log('SYS', 'ФАЙЛ: терминал готов');
+    else if (state.route === 'reports') log('SYS', 'ОТЧЁТЫ: ' + REPORTS.length + ' записей');
+    else if (state.route === 'archive') log('SYS', 'АРХИВ: ' + ARCHIVE.length + ' записей · доступ ограничен');
+    else if (state.route === 'bot') log('BOT', 'БАЗА ЗНАНИЙ В-9 загружена');
+    else if (state.route === 'dossier') log('SYS', 'ДОСЬЕ: объект Х-42');
+  }
+
+  /* ---------- Досье ---------- */
+  function dossierHTML() {
+    var d = DOSSIER;
+    var notes = (d.notes || []).map(function (n, i) {
+      return '<li><span class="dim">' + String(i + 1).padStart(2, '0') + '</span>' + esc(n) + '</li>';
+    }).join('');
+    return (
+      '<div class="page-head">' +
+        '<div class="page-head-meta">ОБЪЕКТ · ДОСЬЕ</div>' +
+        '<h1 class="page-title">Х-42</h1>' +
+        '<div class="page-sub">' + esc(d.classification || '') + '</div>' +
+      '</div>' +
+      '<div class="dossier-grid">' +
+        '<div class="dossier-card">' +
+          '<h2 class="dd-h">КЛАССИФИКАЦИЯ И СТАТУС</h2>' +
+          '<dl class="dd-list">' +
+            '<div><dt>Классификация</dt><dd>' + esc(d.classification) + '</dd></div>' +
+            '<div><dt>Статус изоляции</dt><dd>' + esc(d.status) + '</dd></div>' +
+            '<div><dt>Класс опасности</dt><dd>' + esc(d.safety) + '</dd></div>' +
+            '<div><dt>Срок наблюдения</dt><dd>' + esc(d.age) + '</dd></div>' +
+            '<div><dt>Масса</dt><dd>' + esc(d.mass) + '</dd></div>' +
+            '<div><dt>Температура</dt><dd>' + esc(d.temp) + '</dd></div>' +
+          '</dl>' +
+        '</div>' +
+        '<div class="dossier-card dossier-card-wide">' +
+          '<h2 class="dd-h">ФОТО / СХЕМА</h2>' +
+          '<div class="diagram">' +
+            '<div class="diagram-chamber"></div>' +
+            '<div class="diagram-contour"></div>' +
+            '<div class="diagram-eye"></div>' +
+            '<div class="diagram-sensor s1"></div><div class="diagram-sensor s2"></div><div class="diagram-sensor s3"></div>' +
+            '<div class="diagram-bar">██████</div>' +
+            '<div class="diagram-bar bar2">████</div>' +
+            '<canvas id="diagram-noise" class="diagram-noise"></canvas>' +
+            '<div class="diagram-caption">СХЕМА · СТРАНИЦА 42-А · НЕОБРАТИМА</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dossier-card">' +
+        '<h2 class="dd-h">ЗАМЕТКИ ПОДСТРОЕК</h2>' +
+        '<ul class="notes-list">' + notes + '</ul>' +
+      '</div>'
+    );
+  }
+
+  /* ---------- Отчёты: список ---------- */
+  function reportsListHTML() {
+    var rows = REPORTS.map(function (r) {
+      return (
+        '<button class="report-row" data-route="report" data-id="' + r.id + '">' +
+          '<span class="report-row-name">' + esc(r.fileName) + '</span>' +
+          '<span class="report-row-title">' + esc(r.title) + '</span>' +
+          '<span class="report-row-arrow">→</span>' +
+        '</button>'
+      );
+    }).join('');
+    return (
+      '<div class="page-head">' +
+        '<div class="page-head-meta">ОФИЦИАЛЬНЫЕ ОТЧЁТЫ</div>' +
+        '<h1 class="page-title">ОТЧЁТЫ</h1>' +
+        '<div class="page-sub">Архив · ' + REPORTS.length + ' записей · неполная выборка</div>' +
+        '<div class="page-hint">Имена файлов записаны в формате сканера. Первые буквы — намеренно.</div>' +
+      '</div>' +
+      '<div class="report-list">' + rows + '</div>'
+    );
+  }
+
+  /* ---------- Отчёт: просмотр ---------- */
+  function reportHTML(id) {
+    var r = REPORTS.find(function (x) { return x.id === id; });
+    if (!r) return '<div class="page-hint">Отчёт не найден.</div>';
+    var isCaesar = r.id === 'r4';
+    return (
+      '<div class="page-head">' +
+        '<button class="back-btn" data-route="reports">← ко всем отчётам</button>' +
+        '<h1 class="page-title">' + esc(r.title) + '</h1>' +
+        '<div class="page-sub">' + esc(r.fileName) + '</div>' +
+      '</div>' +
+      '<article class="scan">' +
+        '<div class="scan-stamp ' + (r.stamp === 'УТВЕРЖДЕНО' ? 'stamp-ok' : 'stamp-secret') + '">' + esc(r.stamp || 'СОВЕРШЕННО СЕКРЕТНО') + '</div>' +
+        '<div class="scan-meta">' + esc(r.meta || '') + '</div>' +
+        '<div class="scan-body">' + r.body + '</div>' +
+        '<div class="scan-foot"><span>ИНСТИТУТ ПРИКЛАДНОЙ ИЗОЛЯЦИИ</span><span>' + esc(r.fileName) + '</span></div>' +
+      '</article>' +
+      (isCaesar ? decoderHTML() : '')
+    );
+  }
+
+  function decoderHTML() {
+    return (
+      '<div class="decoder">' +
+        '<div class="decoder-head"><span class="decoder-mark">◈</span> ДЕКОДЕР СЕКРЕТА · сдвиг −3</div>' +
+        '<div class="decoder-row">' +
+          '<input id="caesar-input" class="decoder-input" type="text" spellcheck="false" autocomplete="off" value="ФЛРШ-7">' +
+          '<button id="caesar-btn" type="button" class="decoder-btn">ДЕКОДЕР</button>' +
+        '</div>' +
+        '<div class="decoder-out" id="caesar-out"></div>' +
+      '</div>'
+    );
+  }
+
+  function caesar(text, shift) {
+    var RUS = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+    return String(text).toUpperCase().split('').map(function (ch) {
+      var i = RUS.indexOf(ch);
+      if (i === -1) return ch;
+      var j = (i + shift + RUS.length * 4) % RUS.length;
+      return RUS[j];
+    }).join('');
+  }
+
+  /* ---------- Оператор В-9 ---------- */
+  function botHTML() {
+    return (
+      '<div class="page-head">' +
+        '<div class="page-head-meta">СИСТЕМА ОТВЕТОВ</div>' +
+        '<h1 class="page-title">ОПЕРАТОР В-9</h1>' +
+        '<div class="page-sub">Автоматизированный FAQ · вежливо, бесстрастно, услужливо</div>' +
+      '</div>' +
+      '<div class="bot-window">' +
+        '<div class="bot-window-head">' +
+          '<span class="bot-window-dot"></span>' +
+          '<span class="bot-window-title">В-9 · СИСТЕМА ОТВЕТОВ · СЕКРЕТНО</span>' +
+        '</div>' +
+        '<div id="bot-msgs" class="bot-msgs"></div>' +
+        '<div class="bot-input-row">' +
+          '<input id="bot-input" class="bot-input" type="text" placeholder="Введите вопрос…" autocomplete="off" spellcheck="false">' +
+          '<button id="bot-send" type="button">СЕНД</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bot-hint">Подсказка: В-9 будет отвечать. Иногда — не туда.</div>'
+    );
+  }
+
+  function botLog(text, kind) {
+    var msgs = $('bot-msgs');
+    if (!msgs) return;
+    var div = document.createElement('div');
+    div.className = 'bot-msg bot-msg-' + (kind || 'bot');
+    div.innerHTML = '<span class="bot-msg-who">' + (kind === 'user' ? 'ОПЕРАТОР' : 'В-9') + '</span><span class="bot-msg-text"></span>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    var textEl = div.querySelector('.bot-msg-text');
+    if (kind === 'user') { textEl.textContent = text; }
+    else { typeInto(textEl, text); }
+    if (kind === 'bot') log('BOT', 'ответ: ' + (text || '').slice(0, 70));
+  }
+
+  function typeInto(el, text) {
+    var i = 0;
+    el.textContent = '';
+    var iv = setInterval(function () {
+      el.textContent = text.slice(0, ++i);
+      if (i >= text.length) clearInterval(iv);
+    }, 14);
+  }
+
+  function normalizeQ(q) {
+    return String(q).toLowerCase().replace(/[^a-zа-яё0-9\- ]/gi, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function botAsk(q) {
+    var text = q.trim();
+    if (!text) return;
+    botLog(text, 'user');
+    log('SYS', 'запрос → В-9');
+    var nq = normalizeQ(text);
+    var found = null;
+    for (var i = 0; i < BOT.length; i++) {
+      var trig = BOT[i].triggers || [];
+      for (var j = 0; j < trig.length; j++) {
+        if (nq.indexOf(normalizeQ(trig[j])) !== -1) { found = BOT[i]; break; }
+      }
+      if (found) break;
+    }
+    var reply;
+    var withGlitch = false;
+    if (!found) {
+      reply = 'Запрос не найден в базе знаний. Ваша оплошность ожидается.';
+    } else {
+      reply = found.text;
+      if (found.access === 'admin') {
+        withGlitch = true;
+      } else {
+        withGlitch = !!found.сбой || Math.random() < 0.10;
+        if (withGlitch && !found.сбой) reply = reply + ' [неизвестный сбой]';
+      }
+    }
+    setTimeout(function () {
+      botLog(reply, 'bot');
+      if (withGlitch) {
+        var msgs = $('bot-msgs');
+        if (msgs) {
+          var last = msgs.lastElementChild;
+          if (last) last.classList.add('is-glitch');
+        }
+        log('BOT', 'СБОЙ В-9 · ответоственная строка');
+        errSound();
+      }
+    }, 350);
+  }
+
+  /* ---------- Архив ---------- */
+  function archiveHTML() {
+    var items = ARCHIVE.map(function (a) {
+      var isOpen = !!state.unlocked[a.id];
+      var contentHtml = isOpen
+        ? '<div class="chapter"><div class="chapter-title">' + esc(a.chapterTitle || a.title) + '</div>' + a.chapter + '</div>'
+        : '<div class="chapter-locked"><span class="lock-glyph">◈</span><span>ДОСТУП ОГРАНИЧЕН</span></div>';
+      return (
+        '<div class="archive-item" data-id="' + a.id + '">' +
+          '<div class="archive-item-head">' +
+            '<div><div class="archive-item-name">' + esc(a.fileName) + '</div>' +
+            '<div class="archive-item-title">' + esc(a.title) + '</div></div>' +
+            '<span class="archive-item-badge ' + (isOpen ? 'is-open' : '') + '">' + (isOpen ? 'ОТКРЫТО' : 'ЗАКРЫТО') + '</span>' +
+          '</div>' +
+          contentHtml +
+        '</div>'
+      );
+    }).join('');
+    return (
+      '<div class="page-head">' +
+        '<div class="page-head-meta">ЗАКРЫТЫЕ ФАЙЛЫ</div>' +
+        '<h1 class="page-title">АРХИВ</h1>' +
+        '<div class="page-sub">5 записей · 3 демо-кода доступны</div>' +
+        '<div class="page-hint">Код каждой записи спрятан в структуре имён. Посмотрите на первую букву каждого имени отчёта.</div>' +
+      '</div>' +
+      '<div class="archive-list">' + items + '</div>' +
+      '<div class="archive-unlock">' +
+        '<div class="archive-unlock-label">ВВЕДИТЕ КОД АРХИВА</div>' +
+        '<div class="archive-unlock-row">' +
+          '<input id="archive-code" class="archive-input" type="text" autocomplete="off" spellcheck="false" placeholder="КОД">' +
+          '<button id="archive-submit" type="button" class="archive-btn">ОТПРАВИТЬ</button>' +
+        '</div>' +
+        '<div id="archive-error" class="archive-error"></div>' +
+      '</div>'
+    );
+  }
+
+  function tryUnlockArchive(code) {
+    var c = (code || '').trim().toUpperCase();
+    if (!c) return;
+    for (var i = 0; i < ARCHIVE.length; i++) {
+      var a = ARCHIVE[i];
+      if (a.code && c === String(a.code).trim().toUpperCase()) {
+        state.unlocked[a.id] = true;
+        okSound();
+        log('ARM', 'файл открыт: ' + a.fileName);
+        render('archive');
+        return;
+      }
+    }
+    errSound();
+    var err = $('archive-error');
+    if (err) { err.textContent = '⚠ КОД НЕ НАЙДЕН В АРХИВЕ'; err.classList.add('is-on'); }
+    log('ARM', 'неверный код архива');
+    setTimeout(function () { var e = $('archive-error'); if (e) e.classList.remove('is-on'); }, 2500);
+  }
+
+  /* ============================================================================
+   * ВЕНДЫ/СОБЫТИЯ
+   * ========================================================================== */
+  function bindContent() {
+    // Клики по [data-route] обрабатываются глобальной делегацией в init().
+    var caesarBtn = $('caesar-btn');
+    var caesarInput = $('caesar-input');
+    if (caesarBtn && caesarInput) {
+      caesarBtn.addEventListener('click', function () {
+        typeClick();
+        var out = caesar(caesarInput.value, -3);
+        var outEl = $('caesar-out');
+        outEl.innerHTML = '<span class="decoder-result">' + esc(out) + '</span>' +
+          (out === 'СИНХ-7' ? '<span class="decoder-ok">КОД НАЙДЕН · ПОПРОБУЙТЕ В АРХИВЕ</span>' : '');
+        if (out === 'СИНХ-7') log('SYS', 'декодер: фрагмент акта-114 соответствует СИНХ-7');
+      });
+      caesarInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { caesarBtn.click(); }
+      });
+    }
+    var send = $('bot-send');
+    var botInput = $('bot-input');
+    if (send && botInput) {
+      send.addEventListener('click', function () { typeClick(); botAsk(botInput.value); botInput.value = ''; });
+      botInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { send.click(); }
+      });
+      var msgs = $('bot-msgs');
+      if (msgs && !msgs.children.length) {
+        var greet = 'Ваш запрос зарегистрирован. Я — Оператор В-9. Я отвечаю. Остальное засекречено.';
+        setTimeout(function () { botLog(greet, 'bot'); }, 250);
+      }
+      botInput.focus();
+    }
+    var archiveSubmit = $('archive-submit');
+    var archiveInput = $('archive-code');
+    if (archiveSubmit && archiveInput) {
+      archiveSubmit.addEventListener('click', function () {
+        typeClick();
+        tryUnlockArchive(archiveInput.value);
+        archiveInput.value = '';
+      });
+      archiveInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { archiveSubmit.click(); }
+      });
+    }
+    var noise = $('diagram-noise');
+    if (noise) paintNoise(noise);
+  }
+
+  function paintNoise(cv) {
+    try {
+      var w = cv.width = cv.clientWidth || 600;
+      var h = cv.height = cv.clientHeight || 26;
+      var ctx = cv.getContext('2d');
+      var img = ctx.createImageData(w, h);
+      for (var i = 0; i < img.data.length; i += 4) {
+        var v = 80 + (Math.random() * 140 | 0);
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = Math.random() > 0.18 ? 200 : 0;
+      }
+      ctx.putImageData(img, 0, 0);
+    } catch (e) {}
+  }
+
+  /* ============================================================================
+   * ИНИЦИАЛИЗАЦИЯ
+   * ========================================================================== */
+  function init() {
+    buildNav();
+    mainScreen.classList.add('hidden');
+    mainScreen.setAttribute('aria-hidden', 'true');
+
+    // глобальная делегация: вся навигация по data-route
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-route]') : null;
+      if (!b) return;
+      typeClick();
+      var r = b.dataset.route;
+      if (r === 'report') {
+        state.reportId = b.dataset.id;
+        render('report');
+      } else if (r) {
+        render(r);
+      }
+    });
+
+    if (entrySubmit) entrySubmit.addEventListener('click', function () { typeClick(); tryLogin(); });
+    if (entryInput) {
+      entryInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+    }
+    var snd = $('sound-toggle');
+    if (snd) snd.addEventListener('click', function () {
+      typeClick();
+      state.sound = !state.sound;
+      snd.textContent = state.sound ? 'ЗВУК: ВКЛ' : 'ЗВУК: ВЫКЛ';
+    });
+    var out = $('signout-btn');
+    if (out) out.addEventListener('click', function () {
+      typeClick();
+      mainScreen.classList.add('hidden');
+      mainScreen.setAttribute('aria-hidden', 'true');
+      entryScreen.classList.remove('exit');
+      entryScreen.style.display = '';
+      state.authed = false;
+      state.attempts = 0;
+      entryInput.value = '';
+      logLines.innerHTML = '';
+      runEntryTyping();
+    });
+
+    // навигация по пресетированным кнопкам на входе (none) + dead handlers
+    runEntryTyping();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
